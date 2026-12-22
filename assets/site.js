@@ -1,0 +1,59 @@
+(function(){
+var d=document,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;d.documentElement.classList.add('js');
+var $=function(s){return d.querySelector(s)},$$=function(s){return [].slice.call(d.querySelectorAll(s))};
+function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+
+/* Musique : douce, démarre au premier geste si le navigateur refuse l'automatique */
+var b=d.createElement('button');b.className='snd';b.type='button';
+b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+d.body.appendChild(b);
+var a=new Audio('/assets/jazz.mp3');a.loop=true;a.volume=.22;a.preload='none';
+var mute=store('muet')==='1',at=parseFloat(store('temps'))||0,ev=['pointerdown','keydown','touchend','wheel','scroll'];
+function draw(){b.setAttribute('aria-pressed',mute);b.setAttribute('aria-label',mute?'Remettre la musique':'Couper la musique');b.title=b.getAttribute('aria-label')}
+function un(){ev.forEach(function(e){removeEventListener(e,go,true)})}
+function go(e){if(e&&e.target&&b.contains(e.target))return;if(mute||!a.paused)return;var p=a.play();if(p)p.then(function(){un();if(mute)a.pause()},function(){})}
+a.addEventListener('loadedmetadata',function(){if(at&&at<a.duration)a.currentTime=at;at=0});
+b.addEventListener('click',function(){mute=a.paused?false:true;store('muet',mute?'1':'0');draw();if(mute){a.pause()}else{a.play().catch(function(){})}un()});
+addEventListener('pagehide',function(){if(a.currentTime)store('temps',a.currentTime)});
+d.addEventListener('visibilitychange',function(){if(d.hidden)a.pause();else if(!mute)go()});
+draw();if(!mute){ev.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});go()}
+
+/* Ouverture */
+var f=$$('.open .film img'),n=0;
+if(f.length&&!calm)setInterval(function(){if(d.hidden)return;f[n].classList.remove('on');n=(n+1)%f.length;f[n].classList.add('on')},5500);
+var nav=$('nav.top.over'),top=$('.totop');
+function sc(){var y=scrollY;if(nav)nav.classList.toggle('solid',y>innerHeight-80);if(top)top.classList.toggle('on',y>innerHeight)}
+addEventListener('scroll',sc,{passive:true});sc();
+
+/* Réalisations */
+var r=$('.reel');
+if(r){var items=[].slice.call(r.children);items.forEach(function(x){var c=x.cloneNode(true);c.setAttribute('aria-hidden','true');c.tabIndex=-1;r.appendChild(c)});
+var run=!calm,hold=false,pos=0,last=0,btn=$('#reel-btn');
+function lab(){btn.textContent=run?'Arrêter le défilé':'Lancer le défilé'}lab();
+btn.addEventListener('click',function(){run=!run;pos=r.scrollLeft;lab()});
+['pointerenter','focusin','touchstart'].forEach(function(e){r.addEventListener(e,function(){hold=true},{passive:true})});
+['pointerleave','focusout'].forEach(function(e){r.addEventListener(e,function(){hold=false;pos=r.scrollLeft})});
+r.addEventListener('touchend',function(){setTimeout(function(){hold=false;pos=r.scrollLeft},2500)},{passive:true});
+requestAnimationFrame(function step(t){var dt=Math.min(50,t-last);last=t;if(run&&!hold){var w=r.children[items.length].offsetLeft-r.children[0].offsetLeft;pos+=dt*.045;if(pos>=w)pos-=w;r.scrollLeft=pos}requestAnimationFrame(step)})}
+
+/* Métiers */
+var tb=$$('.trades [role=tab]'),pn=$$('.trades .txt article'),core=$('.trades .core img'),turn=0,cur=0;
+function pick(i,foc){turn+=(i-cur)*72;cur=i;tb.forEach(function(x,j){x.setAttribute('aria-selected',j===i);x.tabIndex=j===i?0:-1});pn.forEach(function(x,j){x.classList.toggle('on',j===i)});core.style.transform='rotate('+turn+'deg)';if(foc)tb[i].focus()}
+tb.forEach(function(x,i){x.addEventListener('click',function(){pick(i)});x.addEventListener('keydown',function(e){var k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();pick((i+k+tb.length)%tb.length,true)}})});
+if(tb.length)pick(0);
+
+/* Formulaires */
+var dz=$('.drop');
+if(dz){var inp=dz.querySelector('input'),nm=dz.querySelector('span'),t0=nm.textContent;
+function show(){nm.textContent=inp.files[0]?inp.files[0].name:t0}
+inp.addEventListener('change',show);
+['dragenter','dragover'].forEach(function(e){dz.addEventListener(e,function(x){x.preventDefault();dz.classList.add('over')})});
+['dragleave','drop'].forEach(function(e){dz.addEventListener(e,function(x){x.preventDefault();dz.classList.remove('over')})});
+dz.addEventListener('drop',function(x){if(x.dataTransfer.files.length){inp.files=x.dataTransfer.files;show()}})}
+$$('form[action="/envoi.php"]').forEach(function(fm){fm.addEventListener('submit',function(e){e.preventDefault();
+var st=fm.querySelector('.state'),bt=fm.querySelector('button'),cv=fm.querySelector('input[type=file]'),mail=fm.dataset.mail;
+function say(m,bad){st.textContent=m;st.classList.toggle('bad',!!bad)}
+if(cv){var z=cv.files[0];if(!z)return say('Ajoutez votre CV avant d\u2019envoyer.',1);if(!/\.(pdf|docx?)$/i.test(z.name))return say('Le CV doit être en PDF ou en Word.',1);if(z.size>5e6)return say('Le CV dépasse 5 Mo. Envoyez une version plus légère.',1)}
+bt.disabled=true;say('Envoi en cours…');
+fetch(fm.action,{method:'POST',body:new FormData(fm),headers:{Accept:'application/json'}}).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw j;say(j.message);fm.reset();if(dz&&fm.contains(dz))show()}).catch(function(j){say((j&&j.message)||('L\u2019envoi n\u2019est pas parti. Écrivez-nous à '+mail+'.'),1)}).then(function(){bt.disabled=false})})});
+})();
