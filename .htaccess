@@ -3,6 +3,10 @@ RedirectMatch 404 (?i)/(\.git|README)
 AddType font/woff2 .woff2
 AddType image/webp .webp
 
+<IfModule mod_headers.c>
+Header set Cache-Control "no-cache" "expr=%{CONTENT_TYPE} =~ m#text/html#"
+</IfModule>
+
 RewriteEngine On
 RewriteCond %{SERVER_PORT} 80 [OR]
 RewriteCond %{HTTP_HOST} !^reflex-energie\.com$ [NC]
