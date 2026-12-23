@@ -16,7 +16,7 @@ addEventListener('pagehide',function(){try{history.scrollRestoration='auto'}catc
 var b=d.createElement('button');b.className='snd';b.type='button';
 b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 d.body.appendChild(b);
-var a=new Audio('/assets/jazz.mp3');a.loop=true;a.volume=.22;a.preload='none';
+var a=new Audio('/assets/ambiance.mp3');a.loop=true;a.volume=.2;a.preload='none';
 var mute=store('muet')==='1',at=parseFloat(store('temps'))||0,ev=['pointerdown','keydown','touchend','wheel','scroll'];
 function draw(){b.setAttribute('aria-pressed',mute);b.setAttribute('aria-label',mute?tx('on','Remettre la musique'):tx('off','Couper la musique'));b.title=b.getAttribute('aria-label')}
 function un(){ev.forEach(function(e){removeEventListener(e,go,true)})}
@@ -29,7 +29,10 @@ draw();if(!mute){ev.forEach(function(e){addEventListener(e,go,{capture:true,pass
 
 /* Ouverture */
 var f=$$('.open .film img'),n=0;
-if(f.length&&!calm)setInterval(function(){if(d.hidden)return;f[n].classList.remove('on');n=(n+1)%f.length;f[n].classList.add('on')},5500);
+if(f.length&&!calm){f.forEach(function(x){x.loading='eager'});
+setInterval(function(){if(d.hidden||scrollY>innerHeight)return;var o=f[n],m=(n+1)%f.length,x=f[m];if(!x.complete||!x.naturalWidth)return;
+(x.decode?x.decode():Promise.resolve()).catch(function(){}).then(function(){x.classList.add('next');n=m;
+setTimeout(function(){x.style.opacity=1;o.classList.remove('on','next');o.style.opacity='';x.style.zIndex=1;o.style.zIndex=''},2700)})},7000)}
 var nav=$('nav.top.over'),top=$('.totop');
 function sc(){var y=scrollY;if(nav)nav.classList.toggle('solid',y>innerHeight-80);if(top)top.classList.toggle('on',y>innerHeight)}
 addEventListener('scroll',sc,{passive:true});sc();
