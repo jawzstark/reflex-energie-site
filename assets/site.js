@@ -8,7 +8,7 @@ function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessio
 
 /* Actualiser ramène en haut de la page */
 var nt=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
-if(nt==='reload'){try{history.scrollRestoration='manual'}catch(e){}if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+if(nt==='reload'||location.hash==='#signature'){try{history.scrollRestoration='manual'}catch(e){}if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 var up=function(){scrollTo({top:0,left:0,behavior:'instant'})};up();addEventListener('load',function(){up();setTimeout(up,60)})}
 addEventListener('pagehide',function(){try{history.scrollRestoration='auto'}catch(e){}});
 
@@ -41,6 +41,8 @@ bg.addEventListener('click',function(){menu(!nv.classList.contains('ouvert'))});
 $('.menu').addEventListener('click',function(e){if(e.target.closest('a'))menu(false)});
 addEventListener('keydown',function(e){if(e.key==='Escape'&&nv.classList.contains('ouvert')){menu(false);bg.focus()}});
 matchMedia('(min-width:1021px)').addEventListener('change',function(){menu(false)})}
+
+var ex=$('.explore');if(ex)ex.addEventListener('click',function(e){e.preventDefault();$('#signature').scrollIntoView({behavior:calm?'auto':'smooth'})});
 
 /* Réalisations : trois copies pour glisser sans fin des deux côtés ; le doigt a toujours la priorité */
 var r=$('.reel');
