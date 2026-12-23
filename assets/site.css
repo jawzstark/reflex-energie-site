@@ -356,3 +356,6 @@ nav.top .menu{gap:22px}
 @media (max-width:1180px) and (min-width:1021px){nav.top .menu{gap:16px;font-size:14px}}
 @media (max-width:1020px){nav.top.ouvert .menu>.lang{border:0;padding:22px 0 0;gap:28px}nav.top.ouvert .menu .lang a{display:inline-block;border:0;font-family:var(--body);font-size:19px;padding:8px 0}}
 .trades .txt article{align-content:start}.js .trades .txt{align-items:center}
+
+.suite{display:flex;gap:12px;flex-wrap:wrap;margin:0;padding:12px 0 88px}.credit{padding-bottom:32px}
+.mark img,.core img,.totop img,.open h1 img{height:auto}.refs .logo img{height:auto;width:auto}
