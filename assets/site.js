@@ -1,6 +1,6 @@
 (function(){
-var LG=document.documentElement.lang.slice(0,2),TX={en:{on:'Turn the music back on',off:'Turn the music off',open:'Menu',close:'Close',stop:'Stop the slideshow',go:'Start the slideshow',nocv:'Please attach your CV before sending.',type:'Your CV must be a PDF or Word file.',big:'Your CV is over 5 MB. Please send a lighter version.',send:'Sending…',ok:'Thank you, your message has been sent.',ko:'Your message was not sent. Check the form, or write to us at '},
-zh:{on:'重新播放音乐',off:'关闭音乐',open:'菜单',close:'关闭',stop:'暂停播放',go:'开始播放',nocv:'请先附上您的简历。',type:'简历须为 PDF 或 Word 格式。',big:'简历超过 5 MB，请发送较小的文件。',send:'正在发送…',ok:'谢谢，您的信息已发送。',ko:'发送失败。请检查表单，或来信联系我们：'}}[LG];
+var LG=document.documentElement.lang.slice(0,2),TX={en:{on:'Turn the music back on',off:'Turn the music off',open:'Menu',close:'Close',stop:'Stop the slideshow',go:'Start the slideshow',nocv:'Please attach your CV before sending.',type:'Your CV must be a PDF or a recent Word file (.docx).',big:'Your CV is over 5 MB. Please send a lighter version.',send:'Sending…',ok:'Thank you, your message has been sent.',ko:'Your message was not sent. Check the form, or write to us at ',m_tel:'Please check your phone number.',m_lien:'Please remove the links and try again.',m_fichier:'We cannot accept this file. Save your CV as a simple PDF and try again.'},
+zh:{on:'重新播放音乐',off:'关闭音乐',open:'菜单',close:'关闭',stop:'暂停播放',go:'开始播放',nocv:'请先附上您的简历。',type:'简历须为 PDF 或 Word 格式。',big:'简历超过 5 MB，请发送较小的文件。',send:'正在发送…',ok:'谢谢，您的信息已发送。',ko:'发送失败。请检查表单，或来信联系我们：',m_tel:'请检查您的电话号码。',m_lien:'请删除链接后重试。',m_fichier:'无法接受此文件。请将简历另存为普通 PDF 后重试。'}}[LG];
 function tx(k,fr){return TX?TX[k]:fr}
 var d=document,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;d.documentElement.classList.add('js');
 var $=function(s){return d.querySelector(s)},$$=function(s){return [].slice.call(d.querySelectorAll(s))};
@@ -82,10 +82,11 @@ inp.addEventListener('change',show);
 ['dragenter','dragover'].forEach(function(e){dz.addEventListener(e,function(x){x.preventDefault();dz.classList.add('over')})});
 ['dragleave','drop'].forEach(function(e){dz.addEventListener(e,function(x){x.preventDefault();dz.classList.remove('over')})});
 dz.addEventListener('drop',function(x){if(x.dataTransfer.files.length){inp.files=x.dataTransfer.files;show()}})}
-$$('form[action="/envoi.php"]').forEach(function(fm){fm.addEventListener('submit',function(e){e.preventDefault();
+var jt=null,jd=0;function jeton(){if(!jt||Date.now()-jd>36e5){jd=Date.now();jt=fetch('/envoi.php?jeton=1',{cache:'no-store'}).then(function(x){return x.json()}).then(function(j){return j.ok?j.message:''}).catch(function(){jt=null;return ''})}return jt}
+$$('form[action="/envoi.php"]').forEach(function(fm){fm.addEventListener('focusin',jeton);fm.addEventListener('submit',function(e){e.preventDefault();
 var st=fm.querySelector('.state'),bt=fm.querySelector('button'),cv=fm.querySelector('input[type=file]'),mail=fm.dataset.mail;
 function say(m,bad){st.textContent=m;st.classList.toggle('bad',!!bad)}
-if(cv){var z=cv.files[0];if(!z)return say(tx('nocv','Ajoutez votre CV avant d\u2019envoyer.'),1);if(!/\.(pdf|docx?)$/i.test(z.name))return say(tx('type','Le CV doit être en PDF ou en Word.'),1);if(z.size>5e6)return say(tx('big','Le CV dépasse 5 Mo. Envoyez une version plus légère.'),1)}
+if(cv){var z=cv.files[0];if(!z)return say(tx('nocv','Ajoutez votre CV avant d\u2019envoyer.'),1);if(!/\.(pdf|docx)$/i.test(z.name))return say(tx('type','Le CV doit être en PDF ou en Word récent (.docx).'),1);if(z.size>5e6)return say(tx('big','Le CV dépasse 5 Mo. Envoyez une version plus légère.'),1)}
 bt.disabled=true;say(tx('send','Envoi en cours…'));
-fetch(fm.action,{method:'POST',body:new FormData(fm),headers:{Accept:'application/json'}}).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw j;say(tx('ok',j.message));fm.reset();if(dz&&fm.contains(dz))show()}).catch(function(j){say(TX?TX.ko+mail:(j&&j.message)||('L\u2019envoi n\u2019est pas parti. Écrivez-nous à '+mail+'.'),1)}).then(function(){bt.disabled=false})})});
+jeton().then(function(k){return new Promise(function(ok){setTimeout(function(){ok(k)},Math.max(0,4500-(Date.now()-jd)))})}).then(function(k){var fd=new FormData(fm);fd.append('jeton',k);return fetch(fm.action,{method:'POST',body:fd,headers:{Accept:'application/json'}})}).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw j;say(tx('ok',j.message));fm.reset();if(dz&&fm.contains(dz))show()}).catch(function(j){say(TX?(j&&TX['m_'+j.motif]||TX.ko+mail):(j&&j.message)||('L\u2019envoi n\u2019est pas parti. Écrivez-nous à '+mail+'.'),1)}).then(function(){bt.disabled=false})})});
 })();
