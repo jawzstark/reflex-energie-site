@@ -344,3 +344,15 @@ body.fixe{overflow:hidden}
 .dates dt{font-family:var(--display);font-size:26px;color:#A3442A;border-top:1px solid var(--line);padding-top:14px}
 .dates dd{margin:4px 0 0}
 @media (max-width:620px){.dates{grid-template-columns:1fr;gap:14px}}
+
+/* Langues */
+.lang{display:flex;gap:14px}
+nav.top .menu>.lang{gap:12px;padding-left:20px;border-left:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+nav.top .menu .lang a{color:inherit;opacity:.75}
+.lang a[aria-current]{opacity:1!important;text-decoration:underline;text-underline-offset:5px}
+nav.top .menu{gap:22px}
+:lang(zh-Hans){--display:"Bodoni","Songti SC","Noto Serif SC","Source Han Serif SC",SimSun,serif;--body:"Jost","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+:lang(zh-Hans) h1,:lang(zh-Hans) h2,:lang(zh-Hans) h3{line-height:1.25}
+@media (max-width:1180px) and (min-width:1021px){nav.top .menu{gap:16px;font-size:14px}}
+@media (max-width:1020px){nav.top.ouvert .menu>.lang{border:0;padding:22px 0 0;gap:28px}nav.top.ouvert .menu .lang a{display:inline-block;border:0;font-family:var(--body);font-size:19px;padding:8px 0}}
+.trades .txt article{align-content:start}.js .trades .txt{align-items:center}

@@ -1,4 +1,7 @@
 (function(){
+var LG=document.documentElement.lang.slice(0,2),TX={en:{on:'Turn the music back on',off:'Turn the music off',open:'Menu',close:'Close',stop:'Stop the slideshow',go:'Start the slideshow',nocv:'Please attach your CV before sending.',type:'Your CV must be a PDF or Word file.',big:'Your CV is over 5 MB. Please send a lighter version.',send:'Sending…',ok:'Thank you, your message has been sent.',ko:'Your message was not sent. Check the form, or write to us at '},
+zh:{on:'重新播放音乐',off:'关闭音乐',open:'菜单',close:'关闭',stop:'暂停播放',go:'开始播放',nocv:'请先附上您的简历。',type:'简历须为 PDF 或 Word 格式。',big:'简历超过 5 MB，请发送较小的文件。',send:'正在发送…',ok:'谢谢，您的信息已发送。',ko:'发送失败。请检查表单，或来信联系我们：'}}[LG];
+function tx(k,fr){return TX?TX[k]:fr}
 var d=document,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;d.documentElement.classList.add('js');
 var $=function(s){return d.querySelector(s)},$$=function(s){return [].slice.call(d.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
@@ -9,7 +12,7 @@ b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke=
 d.body.appendChild(b);
 var a=new Audio('/assets/jazz.mp3');a.loop=true;a.volume=.22;a.preload='none';
 var mute=store('muet')==='1',at=parseFloat(store('temps'))||0,ev=['pointerdown','keydown','touchend','wheel','scroll'];
-function draw(){b.setAttribute('aria-pressed',mute);b.setAttribute('aria-label',mute?'Remettre la musique':'Couper la musique');b.title=b.getAttribute('aria-label')}
+function draw(){b.setAttribute('aria-pressed',mute);b.setAttribute('aria-label',mute?tx('on','Remettre la musique'):tx('off','Couper la musique'));b.title=b.getAttribute('aria-label')}
 function un(){ev.forEach(function(e){removeEventListener(e,go,true)})}
 function go(e){if(e&&e.target&&b.contains(e.target))return;if(mute||!a.paused)return;var p=a.play();if(p)p.then(function(){un();if(mute)a.pause()},function(){})}
 a.addEventListener('loadedmetadata',function(){if(at&&at<a.duration)a.currentTime=at;at=0});
@@ -27,7 +30,7 @@ addEventListener('scroll',sc,{passive:true});sc();
 
 /* Menu */
 var bg=$('.burger'),nv=$('nav.top');
-if(bg){function menu(o){nv.classList.toggle('ouvert',o);d.body.classList.toggle('fixe',o);bg.setAttribute('aria-expanded',o);bg.querySelector('span').textContent=o?'Fermer':'Menu'}
+if(bg){function menu(o){nv.classList.toggle('ouvert',o);d.body.classList.toggle('fixe',o);bg.setAttribute('aria-expanded',o);bg.querySelector('span').textContent=o?tx('close','Fermer'):tx('open','Menu')}
 bg.addEventListener('click',function(){menu(!nv.classList.contains('ouvert'))});
 $('.menu').addEventListener('click',function(e){if(e.target.closest('a'))menu(false)});
 addEventListener('keydown',function(e){if(e.key==='Escape'&&nv.classList.contains('ouvert')){menu(false);bg.focus()}});
@@ -41,7 +44,7 @@ function width(){return r.children[items.length].offsetLeft-r.children[0].offset
 function recale(){var w=width();pos=r.scrollLeft;if(w<1)return;while(pos>=2*w)pos-=w;while(pos<w)pos+=w;if(Math.abs(pos-r.scrollLeft)>1)r.scrollLeft=pos}
 function rest(){clearTimeout(idle);idle=setTimeout(function(){if(finger)return rest();recale();user=false},900)}
 function take(){user=true;rest()}
-function lab(){btn.textContent=run?'Arrêter le défilé':'Lancer le défilé'}lab();
+function lab(){btn.textContent=run?tx('stop','Arrêter le défilé'):tx('go','Lancer le défilé')}lab();
 btn.addEventListener('click',function(){run=!run;recale();lab()});
 r.addEventListener('touchstart',function(){finger=true;take()},{passive:true});
 ['touchend','touchcancel'].forEach(function(e){r.addEventListener(e,function(x){finger=x.touches.length>0;take()},{passive:true})});
@@ -71,7 +74,7 @@ dz.addEventListener('drop',function(x){if(x.dataTransfer.files.length){inp.files
 $$('form[action="/envoi.php"]').forEach(function(fm){fm.addEventListener('submit',function(e){e.preventDefault();
 var st=fm.querySelector('.state'),bt=fm.querySelector('button'),cv=fm.querySelector('input[type=file]'),mail=fm.dataset.mail;
 function say(m,bad){st.textContent=m;st.classList.toggle('bad',!!bad)}
-if(cv){var z=cv.files[0];if(!z)return say('Ajoutez votre CV avant d\u2019envoyer.',1);if(!/\.(pdf|docx?)$/i.test(z.name))return say('Le CV doit être en PDF ou en Word.',1);if(z.size>5e6)return say('Le CV dépasse 5 Mo. Envoyez une version plus légère.',1)}
-bt.disabled=true;say('Envoi en cours…');
-fetch(fm.action,{method:'POST',body:new FormData(fm),headers:{Accept:'application/json'}}).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw j;say(j.message);fm.reset();if(dz&&fm.contains(dz))show()}).catch(function(j){say((j&&j.message)||('L\u2019envoi n\u2019est pas parti. Écrivez-nous à '+mail+'.'),1)}).then(function(){bt.disabled=false})})});
+if(cv){var z=cv.files[0];if(!z)return say(tx('nocv','Ajoutez votre CV avant d\u2019envoyer.'),1);if(!/\.(pdf|docx?)$/i.test(z.name))return say(tx('type','Le CV doit être en PDF ou en Word.'),1);if(z.size>5e6)return say(tx('big','Le CV dépasse 5 Mo. Envoyez une version plus légère.'),1)}
+bt.disabled=true;say(tx('send','Envoi en cours…'));
+fetch(fm.action,{method:'POST',body:new FormData(fm),headers:{Accept:'application/json'}}).then(function(x){return x.json()}).then(function(j){if(!j.ok)throw j;say(tx('ok',j.message));fm.reset();if(dz&&fm.contains(dz))show()}).catch(function(j){say(TX?TX.ko+mail:(j&&j.message)||('L\u2019envoi n\u2019est pas parti. Écrivez-nous à '+mail+'.'),1)}).then(function(){bt.disabled=false})})});
 })();
