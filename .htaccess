@@ -11,3 +11,5 @@ RewriteEngine On
 RewriteCond %{SERVER_PORT} 80 [OR]
 RewriteCond %{HTTP_HOST} !^reflex-energie\.com$ [NC]
 RewriteRule ^(?!\.well-known/)(.*)$ https://reflex-energie.com/$1 [R=301,L]
+
+RewriteRule ^(en/|zh/)?projets/(casino|palm-beach)\.html$ /$1#projets [R=301,NE,L]
