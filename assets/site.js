@@ -6,6 +6,12 @@ var d=document,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;d.docu
 var $=function(s){return d.querySelector(s)},$$=function(s){return [].slice.call(d.querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
 
+/* Actualiser ramène en haut de la page */
+var nt=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
+if(nt==='reload'){try{history.scrollRestoration='manual'}catch(e){}if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+var up=function(){scrollTo({top:0,left:0,behavior:'instant'})};up();addEventListener('load',function(){up();setTimeout(up,60)})}
+addEventListener('pagehide',function(){try{history.scrollRestoration='auto'}catch(e){}});
+
 /* Musique : douce, démarre au premier geste si le navigateur refuse l'automatique */
 var b=d.createElement('button');b.className='snd';b.type='button';
 b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
