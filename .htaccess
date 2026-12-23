@@ -6,4 +6,4 @@ AddType image/webp .webp
 RewriteEngine On
 RewriteCond %{SERVER_PORT} 80 [OR]
 RewriteCond %{HTTP_HOST} !^reflex-energie\.com$ [NC]
-RewriteRule ^(?!\.well-known/)(.*)$ https://reflex-energie.com/$1 [R=302,L]
+RewriteRule ^(?!\.well-known/)(.*)$ https://reflex-energie.com/$1 [R=301,L]
